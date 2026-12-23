@@ -85,7 +85,7 @@
     background: var(--ardosia);
     overflow: hidden;
   }
-  .retrato img {
+  .retrato :is(img, video) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -97,14 +97,14 @@
     transform: scale(1.06);
     transition: clip-path 0.95s var(--ease), transform 1.4s var(--ease), opacity 0s linear 0.95s;
   }
-  .retrato img.is-on {
+  .retrato :is(img, video).is-on {
     z-index: 2;
     opacity: 1;
     clip-path: inset(0 0 0 0);
     transform: scale(1);
     transition: clip-path 0.95s var(--ease), transform 1.4s var(--ease), opacity 0s;
   }
-  .retrato img.is-prev {
+  .retrato :is(img, video).is-prev {
     z-index: 1;
     opacity: 1;
     clip-path: inset(0 0 0 0);
@@ -519,6 +519,20 @@
     color: var(--texto-2);
   }
 
+  /* Desce o enquadramento para mostrar as poltronas, sem nunca cortar o letreiro (vídeo 9:16) */
+  .retrato video { object-position: 50% min(0px, max(var(--col-retrato) * -0.43, 100svh - var(--col-retrato) * 1.7778)); }
+
+  /* O fecho ocupa a tela inteira, como a abertura */
+  .fecho .capitulo__sub { margin-bottom: 0; }
+  @media (min-width: 900px) {
+    .fecho .miolo {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100svh - var(--respiro) - clamp(2.5rem, 5vw, 3.5rem));
+    }
+    .fecho__grande { margin-top: auto; }
+  }
+
   /* Fotos que só existem no celular */
   .foto-movel { display: none; }
 
@@ -539,8 +553,8 @@
       min-height: 26rem;
       max-height: 44rem;
     }
-    .retrato img:not([data-foto="retrato-vermelho"]) { display: none; }
-    .retrato img[data-foto="retrato-vermelho"] { opacity: 1; clip-path: none; transform: none; transition: none; }
+    .retrato :is(img, video):not([data-foto="retrato-vermelho"]) { display: none; }
+    .retrato :is(img, video)[data-foto="retrato-vermelho"] { opacity: 1; clip-path: none; transform: none; transition: none; }
     .retrato__legenda { display: none; }
 
     .leitura { margin-left: 0; }
@@ -584,6 +598,9 @@
     }
     .foto-movel img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; }
     .foto-movel img[src*="com-claudia"] { object-position: 50% 32%; }
+    .foto-movel video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 45%; background: var(--ardosia); }
+    .fecho { padding-top: 0; border-top: 0; }
+    .fecho__grande { margin-top: clamp(2.5rem, 8vw, 3.25rem); padding-top: 1.75rem; border-top: 1px solid var(--cinza); }
     .foto-movel figcaption { padding: 0.6rem var(--gutter) 0; font-size: 0.8125rem; font-style: italic; color: var(--texto-2); }
   }
 
@@ -603,8 +620,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .retrato img, .retrato img.is-on, .retrato__legenda, .indice a .marca { transition: none !important; transform: none !important; }
-    .retrato img { clip-path: none; }
+    .retrato :is(img, video), .retrato :is(img, video).is-on, .retrato__legenda, .indice a .marca { transition: none !important; transform: none !important; }
+    .retrato :is(img, video) { clip-path: none; }
   }
 </style>
 </head>
@@ -640,6 +657,7 @@
   <img data-foto="retrato-vermelho-cp" src="img/retrato-vermelho-cp.jpg" width="852" height="1280" alt="Chyuiene de vestido vermelho na recepção da CP Odontologia, com a flor da marca ao fundo." loading="lazy">
   <img data-foto="com-claudia-quadro" src="img/com-claudia-quadro.jpg" width="854" height="1280" alt="Chyuiene abraçada à mãe, Claudia Pavão, diante de um quadro na clínica." loading="lazy">
   <img data-foto="com-claudia-cp" src="img/com-claudia-cp.jpg" width="848" height="1280" alt="Chyuiene e a mãe, Claudia Pavão, lado a lado na recepção da CP Odontologia." loading="lazy">
+  <video data-foto="recepcao" src="video/recepcao.mp4" poster="img/recepcao-letreiro.jpg" width="576" height="1024" muted playsinline preload="none" aria-label="Recepção da CP Odontologia: a imagem vai do letreiro na parede, com os nomes de Claudia e Chyuiene Pavão, até o balcão."></video>
   <p class="retrato__legenda" aria-hidden="true">Com a mãe, Claudia Pavão</p>
 </aside>
 
@@ -914,13 +932,20 @@
     </div>
   </section>
 
-  <footer class="fecho" data-foto="com-claudia-cp" data-legenda="Com a mãe, Claudia Pavão">
+  <!-- O fecho mostra onde a pessoa indicada vai ser recebida -->
+  <footer class="fecho" data-foto="recepcao" data-legenda="Recepção da CP Odontologia">
     <div class="miolo">
+      <figure class="foto-movel">
+        <video src="video/recepcao.mp4" poster="img/recepcao-letreiro.jpg" width="576" height="1024" muted playsinline preload="none" aria-label="Recepção da CP Odontologia: a imagem vai do letreiro na parede, com os nomes de Claudia e Chyuiene Pavão, até o balcão."></video>
+        <figcaption>Recepção da CP Odontologia</figcaption>
+      </figure>
+      <h2 class="capitulo__titulo">É aqui que recebo quem você indicar</h2>
+      <p class="capitulo__sub">CP Odontologia, Barra da Tijuca</p>
       <div class="fecho__grande">
         <svg class="flor" aria-hidden="true"><use href="#flor"/></svg>
         <div>
           <a class="fecho__tel" href="tel:+5521986012973">(21) 98601-2973</a>
-          <p class="fecho__dados"><a href="mailto:chyuienerpavao@gmail.com">chyuienerpavao@gmail.com</a> · CP Odontologia, Barra da Tijuca</p>
+          <p class="fecho__dados"><a href="mailto:chyuienerpavao@gmail.com">chyuienerpavao@gmail.com</a></p>
         </div>
       </div>
       <div class="rodape">
@@ -935,7 +960,7 @@
 <script>
 (function () {
   var fotos = {};
-  document.querySelectorAll('.retrato img[data-foto]').forEach(function (img) { fotos[img.dataset.foto] = img; });
+  document.querySelectorAll('.retrato [data-foto]').forEach(function (img) { fotos[img.dataset.foto] = img; });
   var legenda = document.querySelector('.retrato__legenda');
   var nav = document.querySelector('.indice');
   var navLista = nav.querySelector('ol');
@@ -945,12 +970,31 @@
   var fotoAtual = 'retrato-vermelho';
   var largo = window.matchMedia('(min-width: 900px)');
 
+  // O último retrato é um vídeo. Toca uma vez e para no último quadro.
+  // Sem movimento, ou se o aparelho bloquear, fica a capa, que é o primeiro quadro (o letreiro).
+  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function prepararVideo(video) {
+    if (video.dataset.pronto || calmo.matches) return;
+    video.dataset.pronto = '1';
+    video.preload = 'auto';
+    video.load();
+  }
+  function tocarUmaVez(video) {
+    if (calmo.matches) return;
+    prepararVideo(video);
+    if (video.currentTime > 0) video.currentTime = 0;
+    var p = video.play();
+    if (p) p.catch(function () {});
+  }
+
   function mostrarFoto(nome, textoLegenda) {
     if (largo.matches && nome && nome !== fotoAtual && fotos[nome]) {
       Object.keys(fotos).forEach(function (k) { fotos[k].classList.remove('is-prev'); });
       fotos[fotoAtual].classList.remove('is-on');
       fotos[fotoAtual].classList.add('is-prev');
       fotos[nome].classList.add('is-on');
+      if (fotos[fotoAtual].pause) fotos[fotoAtual].pause();
+      if (fotos[nome].play) tocarUmaVez(fotos[nome]);
       fotoAtual = nome;
     }
     if (textoLegenda) { legenda.textContent = textoLegenda; legenda.classList.add('is-on'); }
@@ -1003,7 +1047,19 @@
   // Pré-carrega as outras fotos depois da primeira pintura
   window.addEventListener('load', function () {
     Object.keys(fotos).forEach(function (k) { fotos[k].loading = 'eager'; });
+    if (largo.matches) prepararVideo(fotos.recepcao);
   });
+
+  // No celular, o vídeo está no próprio fecho; carrega ao se aproximar e toca ao aparecer
+  var movel = document.querySelector('.fecho .foto-movel video');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (e, o) {
+      if (e[e.length - 1].isIntersecting) { prepararVideo(movel); o.disconnect(); }
+    }, { rootMargin: '150% 0px' }).observe(movel);
+    new IntersectionObserver(function (e, o) {
+      if (e[e.length - 1].isIntersecting) { tocarUmaVez(movel); o.disconnect(); }
+    }, { threshold: 0.5 }).observe(movel);
+  }
 })();
 </script>
 </body>
